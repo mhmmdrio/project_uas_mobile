@@ -21,11 +21,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
       
       if (isAuth && isGoingToLogin) {
-        // PERBAIKAN: Arahkan ke rute yang benar berdasarkan Role
+        // Arahkan ke rute yang benar berdasarkan Role
         if (authState.role == 'Owner') {
           return '/owner-dashboard'; // Masuk ke Dashboard Owner
         } else {
-          return '/'; // Masuk ke Kasir
+          return '/'; // Masuk ke Kasir (HomeScreen)
         }
       }
       return null; // Biarkan sesuai rute yang diminta

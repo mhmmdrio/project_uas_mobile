@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:dio/dio.dart'; 
+import 'package:dio/dio.dart';
 import '../services/api_service.dart';
 
 class AuthState {
@@ -14,9 +14,9 @@ class AuthState {
 // Provider untuk API Service
 final apiProvider = Provider<ApiService>((ref) => ApiService());
 
-// PERBAIKAN: Menggunakan Notifier (Standar Riverpod Terbaru)
+// Menggunakan Notifier (Standar Riverpod 3.x, tidak perlu import legacy.dart)
 class AuthNotifier extends Notifier<AuthState> {
-  
+
   @override
   AuthState build() {
     // Fungsi ini otomatis berjalan saat AuthNotifier dipanggil pertama kali
@@ -32,16 +32,14 @@ class AuthNotifier extends Notifier<AuthState> {
     final name = prefs.getString('name');
 
     if (token != null) {
-      // Mengubah state
       state = AuthState(isAuthenticated: true, role: role, userName: name);
     }
   }
 
   Future<bool> login(String email, String password) async {
     try {
-      // Sangat mudah: kita bisa langsung menggunakan ref.read di dalam Notifier!
       final apiService = ref.read(apiProvider);
-      
+
       final Response<dynamic> response = await apiService.client.post('/login', data: {
         'email': email,
         'password': password,
@@ -50,23 +48,24 @@ class AuthNotifier extends Notifier<AuthState> {
       if (response.statusCode == 200) {
         final Map<String, dynamic> data = response.data as Map<String, dynamic>;
         final prefs = await SharedPreferences.getInstance();
-        
+
         await prefs.setString('token', data['token'].toString());
-        
+
         final userData = data['user'] as Map<String, dynamic>;
         await prefs.setString('role', userData['role'].toString());
         await prefs.setString('name', userData['name'].toString());
 
         state = AuthState(
-          isAuthenticated: true, 
-          role: userData['role'].toString(), 
-          userName: userData['name'].toString()
+          isAuthenticated: true,
+          role: userData['role'].toString(),
+          userName: userData['name'].toString(),
         );
         return true;
       }
       return false;
     } catch (e) {
-      print("Error Login: $e");
+      // ignore: avoid_print
+      print('Error Login: $e');
       return false;
     }
   }
@@ -83,7 +82,7 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 }
 
-// PERBAIKAN: Menggunakan NotifierProvider (Standar Riverpod Terbaru)
+// Menggunakan NotifierProvider (Standar Riverpod 3.x)
 final authProvider = NotifierProvider<AuthNotifier, AuthState>(() {
   return AuthNotifier();
 });

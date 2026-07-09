@@ -44,7 +44,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final total = hargaSatuan * jumlah;
 
     try {
-      // PERBAIKAN: Baca apiService, lalu gunakan client-nya
       final apiService = ref.read(apiProvider);
       
       final Response<dynamic> response = await apiService.client.post('/transaksi', data: {
@@ -55,7 +54,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         'jumlah_beli': jumlah,
       });
 
-      if (response.statusCode == 201) {
+      if (response.statusCode == 201 || response.statusCode == 200) {
         setState(() {
           _totalHarga = total;
         });
@@ -92,7 +91,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('GUNA BANGUN JAYA', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            Text('Panel Transaksi Kasir', style: const TextStyle(fontSize: 11, color: Colors.white70)),
+            Text('Panel Transaksi Kasir', style: TextStyle(fontSize: 11, color: Colors.white70)),
           ],
         ),
         actions: [
@@ -238,25 +237,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ],
                       ),
                       const Divider(color: Colors.green, thickness: 0.5),
-                      // Hapus const pada Text jika ada, biarkan variabel membaca data
                       Text('Pelanggan: ${_namaController.text}', style: const TextStyle(fontSize: 13)),
-                      
-                      // PERBAIKAN 1: Tambahkan ?? '-' agar aman dari Null Safety
                       Text('Item: ${_jenisCat ?? "-"} ($_warnaCat)', style: const TextStyle(fontSize: 13)),
-                      
                       Text('Kuantitas: ${_jumlahController.text} Tabung', style: const TextStyle(fontSize: 13)),
                       
                       const SizedBox(height: 10),
                       
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [ // <-- Buka list children
+                        children: [ 
                           const Text('TOTAL BAYAR:', style: TextStyle(fontWeight: FontWeight.bold)),
-                          
-                          // PERBAIKAN 2: Tambahkan ?? 0 pada total harga
                           Text('Rp ${_totalHarga ?? 0}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.indigo)),
                         ], 
-                      ) // <-- BARU TUTUP ROW
+                      ) 
                     ],
                   ),
                 ),
